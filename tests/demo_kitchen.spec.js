@@ -8,7 +8,7 @@ test.beforeEach('kitchen api ', async({page}) => {
     
 });
 
-test.only('kitchen api ', async({page}) => {
+test('kitchen api ', async({page}) => {
     await page.locator('//h3[contains(text(), "API")]').click();
     await page.pause();
 

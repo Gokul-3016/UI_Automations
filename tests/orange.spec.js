@@ -1,34 +1,20 @@
-await page.locator('#dropdown-id').selectOption('value-123');
+import { test, expect } from '@playwright/test'
 
-await page.locator('#search-input').fill('Lon');
-// Wait for and click the suggestion
-await page.locator('.suggestion-item').filter({ hasText: 'London' }).click();
+test.describe.only('Orange hrm', () => {
 
-// Locate the source and target elements
-const source = page.locator('#item-to-drag');
-const target = page.locator('#drop-zone');
+  test('ornage HRM login', async ({ page }) => {
+    await page.goto('https://opensource-demo.orangehrmlive.com/web/index.php/auth/login');
+    await expect(page).toHaveTitle('OrangeHRM');
+    //await page.pause();
+    await page.getByRole('textbox', { name: 'Username' }).click();
+    await page.getByRole('textbox', { name: 'Username' }).fill('Admin');
+    await page.getByRole('textbox', { name: 'Password' }).click();
+    await page.getByRole('textbox', { name: 'Password' }).fill('admin123');
+    await page.getByRole('button', { name: 'Login' }).click();
+    await page.getByRole('link', { name: 'My Info' }).click();
+    await page.locator('//p[@class="oxd-userdropdown-name"]').click();
+    await page.getByRole('menuitem', { name: 'Logout' }).click();  
+    await page.close();
+  });
 
-// Perform the drag and drop
-await source.dragTo(target);
-
-
-await page.locator('#item-to-drag').hover();
-await page.mouse.down();
-await page.locator('#drop-zone').hover();
-// Optional: Move again slightly or hover twice for dragover events
-await page.mouse.up();
-
-// File upload by drag and drop 
-await page.dispatchEvent('#drop_zone', 'drop', {
-  dataTransfer: await page.evaluateHandle(() => {
-    const dt = new DataTransfer();
-    const file = new File(['content'], 'filename.txt', { type: 'text/plain' });
-    dt.items.add(file);
-    return dt;
-  })
-});
-
-//file upload 
-await page.getByLabel('Upload file').setInputFiles('path/to/file.pdf');
-
-
+})
