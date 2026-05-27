@@ -1,0 +1,92 @@
+
+Scenario: Successfully opening the Compose window
+    When the user clicks on the "Compose" button
+    Then a new "New Message" window should open in the bottom right corner
+    And the text cursor should automatically focus on the "To" field
+
+  Scenario: Send email with all valid standard fields
+    Given the user has opened the Compose window
+    When they enter "qa.testuser@gmail.com" in the "To" field
+    And they enter "Sprint Demo" in the "Subject" field
+    And they type "Hi Team, please find the updates." in the email body
+    And they click the "Send" button
+    Then the Compose window should close
+    And a "Message sent" toast notification should appear
+    And the email should be saved in the "Sent" folder
+
+  Scenario: Verify Compose window Pop-out functionality
+    Given the user has opened the Compose window
+    And they have entered "popout.test@gmail.com" in the "To" field
+    When they click on the "Pop-out" icon at the top right of the compose box
+    Then the compose view should transition into a larger standalone window
+    And all previously entered data should be retained in the pop-out window
+
+  Scenario Outline: Send email to multiple recipients with different roles
+    Given the user has opened the Compose window
+    When they add "<To_Emails>" in the To field
+    And they add "<Cc_Emails>" in the Cc field
+    And they add "<Bcc_Emails>" in the Bcc field
+    And they enter a valid subject and body content
+    And they click the "Send" button
+    Then the email should be successfully delivered to all specified recipients
+
+    Examples:
+      | To_Emails          | Cc_Emails          | Bcc_Emails         |
+      | user1@test.com     | user2@test.com     | user3@test.com     |
+      | alpha@domain.com   | beta@domain.com    | omega@domain.com   |
+
+  Scenario: Send email with a blank Subject line
+    Given the user has opened the Compose window
+    When they enter "qa.testuser@gmail.com" in the "To" field
+    And they leave the "Subject" field completely blank
+    And they click the "Send" button
+    And they click "OK" on the confirmation prompt asking to send without a subject
+    Then the email should be sent successfully
+    And the recipient should see "(no subject)" in their inbox
+
+  Scenario: Verify Auto-Save functionality for Drafts
+    Given the user has opened the Compose window
+    When they enter "draft.user@gmail.com" in the "To" field
+    And they type "Draft content" in the body
+    And they wait for 10 seconds
+    And they close the compose window using the "X" icon
+    Then a "Draft saved" notification should appear
+    And the email should be visible and accessible in the "Drafts" folder
+
+Scenario: Attempt to send an email with an empty recipient field
+    Given the user has opened the Compose window
+    When they leave the "To", "Cc", and "Bcc" fields completely blank
+    And they enter "Missing Recipient" in the subject line
+    And they click the "Send" button
+    Then the email should not be sent
+    And an alert error message should appear stating "Please specify at least one recipient in the To, Cc, or Bcc field."
+
+  Scenario: Attempt to send an email with an invalid email format
+    Given the user has opened the Compose window
+    When they enter "invalid_email#domain.com" in the "To" field
+    And they click the "Send" button
+    Then Gmail should highlight the address block in red
+    And the email should be blocked from sending
+
+  Scenario: Attempt to attach a file exceeding the maximum size limit
+    Given the user has opened the Compose window
+    When they click the "Attach files" icon
+    And they select a local file "Large_Video_File.mp4" that is 32MB in size
+    Then the file should not be attached directly to the frame
+    And a prompt should appear informing the user that the file exceeds 25MB
+    And Gmail should automatically begin uploading it as a Google Drive link instead
+
+  Scenario: Attempt to attach a blocked file extension
+    Given the user has opened the Compose window
+    When they click the "Attach files" icon
+    And they select an executable file "malicious_script.exe"
+    Then Gmail should immediately block the attachment upload
+    And a security warning message "Blocked for security reasons" should be displayed to the user
+
+  Scenario: Discard a draft intentionally
+    Given the user has opened the Compose window
+    And they have typed "Temp text to discard" in the email body
+    When they click the "Discard draft" trash can icon
+    Then the compose window should close immediately
+    And a "Draft discarded" notification should appear
+    And no new item should be saved in the "Drafts" folder
